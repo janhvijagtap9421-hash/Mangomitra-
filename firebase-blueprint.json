@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "FarmerProfile": {
+      "title": "FarmerProfile",
+      "description": "Profile and mango orchard metadata for an authenticated farmer",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "farmerName": { "type": "string", "description": "Full name of the farmer" },
+        "mobileNumber": { "type": "string", "description": "Optional mobile contact number" },
+        "email": { "type": "string", "description": "Optional Google account email" },
+        "village": { "type": "string", "description": "Village or taluka in Nashik district" },
+        "district": { "type": "string", "description": "District name (default Nashik)" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "orchardAreaAcres": { "type": "number", "description": "Mango orchard area in acres" },
+        "mangoVariety": { "type": "string", "description": "Primary mango cultivar" },
+        "orchardAgeYears": { "type": "integer", "description": "Average orchard age in years" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "farmerName", "village", "district", "preferredLanguage",
+        "orchardAreaAcres", "mangoVariety", "orchardAgeYears", "createdAt", "updatedAt"
+      ]
+    },
+    "DiseaseReport": {
+      "title": "DiseaseReport",
+      "description": "AI-assisted mango leaf or fruit disease analysis report",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "detectedDisease": { "type": "string" },
+        "confidence": { "type": "number" },
+        "uncertain": { "type": "boolean" },
+        "plantPart": { "type": "string" },
+        "description": { "type": "string" },
+        "symptoms": { "type": "array" },
+        "causes": { "type": "array" },
+        "prevention": { "type": "array" },
+        "treatment": { "type": "array" },
+        "precautions": { "type": "array" },
+        "language": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "imageUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "detectedDisease", "confidence", "uncertain", "plantPart",
+        "description", "symptoms", "causes", "prevention", "treatment",
+        "precautions", "language", "createdAt", "updatedAt"
+      ]
+    },
+    "FertilizerPlan": {
+      "title": "FertilizerPlan",
+      "description": "Saved mango orchard fertilizer recommendation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orchardAgeYears": { "type": "integer" },
+        "variety": { "type": "string" },
+        "soilType": { "type": "string" },
+        "soilPh": { "type": "number" },
+        "orchardAreaAcres": { "type": "number" },
+        "growthStage": { "type": "string" },
+        "soilTestSummary": { "type": "string" },
+        "nutrientSummary": { "type": "string" },
+        "fertilizerOptions": { "type": "string" },
+        "applicationTiming": { "type": "string" },
+        "applicationMethod": { "type": "string" },
+        "precautions": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "orchardAgeYears", "variety", "soilType", "orchardAreaAcres",
+        "growthStage", "nutrientSummary", "fertilizerOptions", "applicationTiming",
+        "applicationMethod", "precautions", "createdAt", "updatedAt"
+      ]
+    },
+    "PesticideCalc": {
+      "title": "PesticideCalc",
+      "description": "Saved mango pesticide dosage calculation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetPestOrDisease": { "type": "string" },
+        "productName": { "type": "string" },
+        "labelDosage": { "type": "number" },
+        "dosageUnit": { "type": "string" },
+        "inputMode": { "type": "string", "enum": ["TANK", "AREA"] },
+        "inputQuantity": { "type": "number" },
+        "requiredPesticideAmount": { "type": "number" },
+        "requiredPesticideUnit": { "type": "string" },
+        "requiredWaterLiters": { "type": "number" },
+        "explanation": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "targetPestOrDisease", "productName", "labelDosage",
+        "dosageUnit", "inputMode", "inputQuantity", "requiredPesticideAmount",
+        "requiredPesticideUnit", "requiredWaterLiters", "explanation",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "AI Mango Assistant conversation turn",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "language", "createdAt", "updatedAt"]
+    },
+    "FarmingNote": {
+      "title": "FarmingNote",
+      "description": "Personal mango orchard observation or spray log note",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "category", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/FarmerProfile" },
+      "description": "Farmer profile and orchard metadata isolated to owner"
+    },
+    "/users/{userId}/diseaseReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DiseaseReport" },
+      "description": "Saved mango disease detection reports"
+    },
+    "/users/{userId}/fertilizerPlans/{planId}": {
+      "schema": { "$ref": "#/entities/FertilizerPlan" },
+      "description": "Saved mango fertilizer plans"
+    },
+    "/users/{userId}/pesticideCalcs/{calcId}": {
+      "schema": { "$ref": "#/entities/PesticideCalc" },
+      "description": "Saved mango pesticide calculations"
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Saved AI Mango Assistant chat messages"
+    },
+    "/users/{userId}/farmingNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/FarmingNote" },
+      "description": "Saved farmer orchard notes"
+    }
+  }
+}

@@ -1,0 +1,309 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidLang(lang) {
+      return lang is string && lang in ['en', 'mr', 'hi'];
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidFarmerProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.farmerName is string && data.farmerName.size() >= 2 && data.farmerName.size() <= 80 &&
+             (!('mobileNumber' in data) || (data.mobileNumber is string && data.mobileNumber.size() <= 20)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.village is string && data.village.size() >= 1 && data.village.size() <= 80 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+             isValidLang(data.preferredLanguage) &&
+             data.orchardAreaAcres is number && data.orchardAreaAcres >= 0.1 && data.orchardAreaAcres <= 5000.0 &&
+             data.mangoVariety is string && data.mangoVariety.size() >= 1 && data.mangoVariety.size() <= 80 &&
+             data.orchardAgeYears is int && data.orchardAgeYears >= 0 && data.orchardAgeYears <= 150;
+    }
+
+    function isValidDiseaseReport(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.detectedDisease is string && data.detectedDisease.size() >= 1 && data.detectedDisease.size() <= 120 &&
+             data.confidence is number && data.confidence >= 0.0 && data.confidence <= 1.0 &&
+             data.uncertain is bool &&
+             data.plantPart is string && data.plantPart.size() >= 1 && data.plantPart.size() <= 40 &&
+             data.description is string && data.description.size() <= 2000 &&
+             isValidStringList(data.symptoms, 15) &&
+             isValidStringList(data.causes, 15) &&
+             isValidStringList(data.prevention, 15) &&
+             isValidStringList(data.treatment, 15) &&
+             isValidStringList(data.precautions, 15) &&
+             isValidLang(data.language) &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 500));
+    }
+
+    function isValidFertilizerPlan(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.orchardAgeYears is int && data.orchardAgeYears >= 0 && data.orchardAgeYears <= 150 &&
+             data.variety is string && data.variety.size() >= 1 && data.variety.size() <= 80 &&
+             data.soilType is string && data.soilType.size() >= 1 && data.soilType.size() <= 80 &&
+             (!('soilPh' in data) || (data.soilPh is number && data.soilPh >= 3.0 && data.soilPh <= 10.5)) &&
+             data.orchardAreaAcres is number && data.orchardAreaAcres >= 0.1 && data.orchardAreaAcres <= 5000.0 &&
+             data.growthStage is string && data.growthStage.size() >= 1 && data.growthStage.size() <= 60 &&
+             (!('soilTestSummary' in data) || (data.soilTestSummary is string && data.soilTestSummary.size() <= 500)) &&
+             data.nutrientSummary is string && data.nutrientSummary.size() >= 1 && data.nutrientSummary.size() <= 1500 &&
+             data.fertilizerOptions is string && data.fertilizerOptions.size() >= 1 && data.fertilizerOptions.size() <= 2000 &&
+             data.applicationTiming is string && data.applicationTiming.size() >= 1 && data.applicationTiming.size() <= 1000 &&
+             data.applicationMethod is string && data.applicationMethod.size() >= 1 && data.applicationMethod.size() <= 1000 &&
+             data.precautions is string && data.precautions.size() >= 1 && data.precautions.size() <= 1000;
+    }
+
+    function isValidPesticideCalc(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.targetPestOrDisease is string && data.targetPestOrDisease.size() >= 1 && data.targetPestOrDisease.size() <= 120 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.labelDosage is number && data.labelDosage >= 0.01 && data.labelDosage <= 5000.0 &&
+             data.dosageUnit is string && data.dosageUnit.size() >= 1 && data.dosageUnit.size() <= 40 &&
+             data.inputMode is string && data.inputMode in ['TANK', 'AREA'] &&
+             data.inputQuantity is number && data.inputQuantity >= 0.1 && data.inputQuantity <= 10000.0 &&
+             data.requiredPesticideAmount is number && data.requiredPesticideAmount >= 0.0 && data.requiredPesticideAmount <= 1000000.0 &&
+             data.requiredPesticideUnit is string && data.requiredPesticideUnit.size() >= 1 && data.requiredPesticideUnit.size() <= 40 &&
+             data.requiredWaterLiters is number && data.requiredWaterLiters >= 0.0 && data.requiredWaterLiters <= 1000000.0 &&
+             data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 1500;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.sender is string && data.sender in ['user', 'assistant'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 6000 &&
+             isValidLang(data.language);
+    }
+
+    function isValidFarmingNote(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 3000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'farmerName', 'village', 'district',
+                         'preferredLanguage', 'orchardAreaAcres', 'mangoVariety',
+                         'orchardAgeYears', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'farmerName', 'mobileNumber', 'email',
+                         'village', 'district', 'preferredLanguage',
+                         'orchardAreaAcres', 'mangoVariety', 'orchardAgeYears',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidFarmerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidFarmerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'farmerName', 'mobileNumber', 'email', 'village',
+                         'district', 'preferredLanguage', 'orchardAreaAcres',
+                         'mangoVariety', 'orchardAgeYears', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /diseaseReports/{reportId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(reportId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reportId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'detectedDisease', 'confidence', 'uncertain',
+                           'plantPart', 'description', 'symptoms', 'causes',
+                           'prevention', 'treatment', 'precautions', 'language',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'detectedDisease', 'confidence', 'uncertain',
+                           'plantPart', 'description', 'symptoms', 'causes',
+                           'prevention', 'treatment', 'precautions', 'language',
+                           'imageUri', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidDiseaseReport(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(reportId) &&
+                         isValidDiseaseReport(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'detectedDisease', 'confidence', 'uncertain',
+                           'plantPart', 'description', 'symptoms', 'causes',
+                           'prevention', 'treatment', 'precautions', 'language',
+                           'imageUri', 'updatedAt'
+                         ]);
+      }
+
+      match /fertilizerPlans/{planId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(planId);
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'orchardAgeYears', 'variety', 'soilType',
+                           'orchardAreaAcres', 'growthStage', 'nutrientSummary',
+                           'fertilizerOptions', 'applicationTiming',
+                           'applicationMethod', 'precautions', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orchardAgeYears', 'variety', 'soilType',
+                           'soilPh', 'orchardAreaAcres', 'growthStage',
+                           'soilTestSummary', 'nutrientSummary', 'fertilizerOptions',
+                           'applicationTiming', 'applicationMethod', 'precautions',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidFertilizerPlan(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidFertilizerPlan(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'orchardAgeYears', 'variety', 'soilType', 'soilPh',
+                           'orchardAreaAcres', 'growthStage', 'soilTestSummary',
+                           'nutrientSummary', 'fertilizerOptions', 'applicationTiming',
+                           'applicationMethod', 'precautions', 'updatedAt'
+                         ]);
+      }
+
+      match /pesticideCalcs/{calcId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(calcId);
+        allow create: if isOwner(userId) &&
+                         isValidId(calcId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetPestOrDisease', 'productName',
+                           'labelDosage', 'dosageUnit', 'inputMode', 'inputQuantity',
+                           'requiredPesticideAmount', 'requiredPesticideUnit',
+                           'requiredWaterLiters', 'explanation', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetPestOrDisease', 'productName',
+                           'labelDosage', 'dosageUnit', 'inputMode', 'inputQuantity',
+                           'requiredPesticideAmount', 'requiredPesticideUnit',
+                           'requiredWaterLiters', 'explanation', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidPesticideCalc(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(calcId) &&
+                         isValidPesticideCalc(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'targetPestOrDisease', 'productName', 'labelDosage',
+                           'dosageUnit', 'inputMode', 'inputQuantity',
+                           'requiredPesticideAmount', 'requiredPesticideUnit',
+                           'requiredWaterLiters', 'explanation', 'updatedAt'
+                         ]);
+      }
+
+      match /chatMessages/{messageId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(messageId);
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sender', 'text', 'language', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sender', 'text', 'language', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidChatMessage(incoming(), userId);
+        allow update: if false;
+      }
+
+      match /farmingNotes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(noteId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'content', 'category', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'content', 'category', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidFarmingNote(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidFarmingNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'content', 'category', 'updatedAt'
+                         ]);
+      }
+    }
+  }
+}

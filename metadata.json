@@ -1,0 +1,6 @@
+{
+  "name": "MangoMitra",
+  "description": "AI-Powered Regional Mango Farming Assistant for mango farmers in Nashik, Maharashtra. Smart Mango Farming, Better Harvest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
